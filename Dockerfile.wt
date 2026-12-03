@@ -1,0 +1,11 @@
+# OPCIONAL (não testado): utilitário `wt` para ler uma CÓPIA do dbPath.
+# Se não compilar, ignore: D1-D6 funcionam sem ele (usamos fsync + grep/od no .wt).
+FROM ubuntu:22.04
+RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y \
+    git cmake ninja-build g++ python3 swig libsnappy-dev zlib1g-dev ca-certificates
+RUN git clone --depth 1 --branch mongodb-7.0 https://github.com/wiredtiger/wiredtiger.git /wt
+WORKDIR /wt/build
+RUN cmake -G Ninja -DCMAKE_TOOLCHAIN_FILE=../cmake/toolchains/gcc.cmake \
+    -DENABLE_SNAPPY=1 -DENABLE_ZLIB=1 .. && ninja wt
+ENV PATH="/wt/build:${PATH}"
+CMD ["bash"]

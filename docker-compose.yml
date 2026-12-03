@@ -1,0 +1,10 @@
+services:
+  mongo:
+    image: mongo:7.0
+    container_name: mongo-lab
+    # replica set de 1 nó: habilita oplog e transações (D2, D3)
+    command: ["mongod","--replSet","rs0","--bind_ip_all","--wiredTigerCacheSizeGB","0.25"]
+    ports: ["27017:27017"]
+    volumes: ["mongodata:/data/db"]
+volumes:
+  mongodata:
