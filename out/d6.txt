@@ -1,0 +1,96 @@
+################ D6: extensão (busca textual) ################
+== grave e busque imediatamente ==
+[
+  {
+    texto: 'Falha no sensor de temperatura do A320'
+  }
+]
+teste 500x (insertOne + busca logo em seguida): buscas que NÃO acharam = 0
+== plano de execução ==
+{
+  stage: 'TEXT_MATCH',
+  nReturned: 1,
+  executionTimeMillisEstimate: 0,
+  works: 2,
+  advanced: 1,
+  needTime: 0,
+  needYield: 0,
+  saveState: 0,
+  restoreState: 0,
+  isEOF: 1,
+  indexPrefix: {},
+  indexName: 'texto_text',
+  parsedTextQuery: {
+    terms: [
+      'temperatura'
+    ],
+    negatedTerms: [],
+    phrases: [],
+    negatedPhrases: []
+  },
+  textIndexVersion: 3,
+  docsRejected: 0,
+  inputStage: {
+    stage: 'FETCH',
+    nReturned: 1,
+    executionTimeMillisEstimate: 0,
+    works: 2,
+    advanced: 1,
+    needTime: 0,
+    needYield: 0,
+    saveState: 0,
+    restoreState: 0,
+    isEOF: 1,
+    docsExamined: 1,
+    alreadyHasObj: 0,
+    inputStage: {
+      stage: 'IXSCAN',
+      nReturned: 1,
+      executionTimeMillisEstimate: 0,
+      works: 2,
+      advanced: 1,
+      needTime: 0,
+      needYield: 0,
+      saveState: 0,
+      restoreState: 0,
+      isEOF: 1,
+      keyPattern: {
+        _fts: 'text',
+        _ftsx: 1
+      },
+      indexName: 'texto_text',
+      isMultiKey: true,
+      isUnique: false,
+      isSparse: false,
+      isPartial: false,
+      indexVersion: 2,
+      direction: 'backward',
+      indexBounds: {},
+      keysExamined: 1,
+      seeks: 1,
+      dupsTested: 1,
+      dupsDropped: 0
+    }
+  }
+}
+totalKeysExamined = 1 | totalDocsExamined = 1
+== tamanhos dos índices ==
+{
+  _id_: 4096,
+  texto_text: 4096
+}
+TXTFILE=collection-10-1443838753115849161.wt
+IDXFILE=index-12-1443838753115849161.wt
+checkpoint feito (fsync)
+
+== Onde moram os dados? (arquivos separados, ambos gerenciados pelo WiredTiger) ==
+-rw------- 1 mongodb mongodb 28672 Dec  3 02:58 /data/db/collection-10-1443838753115849161.wt
+-rw------- 1 mongodb mongodb 49152 Dec  3 02:58 /data/db/index-12-1443838753115849161.wt
+
+== 'temperatura' no arquivo da COLEÇÃO (collection-10-1443838753115849161.wt) ==
+4218:temperatura
+
+== 'temperatura' no arquivo do ÍNDICE de texto (index-12-1443838753115849161.wt) ==
+33303:temperatura
+
+Conclusão: índice no próprio mongod, atualizado na mesma transação da escrita (sem janela de inconsistência).

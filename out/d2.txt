@@ -1,0 +1,103 @@
+################ D2: escrita e durabilidade ################
+
+################ coleção 'rapido' com writeConcern {w:1, j:false} ################
+coleção recriada
+--- [ANTES da carga]
+journal: log bytes written = 279936  | log sync operations = 523  | entradas no oplog = 1660528
+total 307200
+-rw------- 1 mongodb mongodb 104857600 2026-12-03 02:46:44.910042090 +0000 WiredTigerLog.0000000008
+-rw------- 1 mongodb mongodb 104857600 2026-12-03 02:46:34.473042831 +0000 WiredTigerPreplog.0000000001
+-rw------- 1 mongodb mongodb 104857600 2026-12-03 02:46:34.475042831 +0000 WiredTigerPreplog.0000000002
+--- última entrada do oplog:
+[
+  {
+    op: 'c',
+    ns: 'lab.$cmd',
+    ui: UUID('fec3f292-b0c4-427f-ab6b-8c0416372f45'),
+    o: {
+      drop: 'rapido'
+    },
+    o2: {
+      numRecords: 2982
+    },
+    ts: Timestamp({ t: 1796266004, i: 4 }),
+    t: Long('5'),
+    v: Long('2'),
+    wall: ISODate('2026-12-03T02:46:44.908Z')
+  }
+]
+--- [DURANTE a carga (3 s) - o journal está crescendo]
+journal: log bytes written = 1373440  | log sync operations = 560  | entradas no oplog = 1663399
+total 307200
+-rw------- 1 mongodb mongodb 104857600 2026-12-03 02:46:50.879041666 +0000 WiredTigerLog.0000000008
+-rw------- 1 mongodb mongodb 104857600 2026-12-03 02:46:34.473042831 +0000 WiredTigerPreplog.0000000001
+-rw------- 1 mongodb mongodb 104857600 2026-12-03 02:46:34.475042831 +0000 WiredTigerPreplog.0000000002
+--- kill -9 no mongod (é o PID 1 do contêiner)
+último insert RECONHECIDO (ack) visto pelo cliente: seq=3065
+--- log de recuperação do mongod (replay do journal desde o último checkpoint):
+{"t":{"$date":"2026-12-03T02:46:51.507+00:00"},"s":"W",  "c":"STORAGE",  "id":22302,   "ctx":"initandlisten","msg":"Recovering data from the last clean checkpoint."}
+{"t":{"$date":"2026-12-03T02:46:51.507+00:00"},"s":"I",  "c":"STORAGE",  "id":22315,   "ctx":"initandlisten","msg":"Opening WiredTiger","attr":{"config":"create,cache_size=256M,session_max=33000,eviction=(threads_min=4,threads_max=4),config_base=false,statistics=(fast),log=(enabled=true,remove=true,path=journal,compres
+{"t":{"$date":"2026-12-03T02:46:51.797+00:00"},"s":"I",  "c":"WTRECOV",  "id":22430,   "ctx":"initandlisten","msg":"WiredTiger message","attr":{"message":{"ts_sec":1796266011,"ts_usec":797646,"thread":"1:0x71c97640ecc0","session_name":"txn-recover","category":"WT_VERB_RECOVERY_PROGRESS","category_id":30,"verbose_level"
+{"t":{"$date":"2026-12-03T02:46:51.861+00:00"},"s":"I",  "c":"WTRECOV",  "id":22430,   "ctx":"initandlisten","msg":"WiredTiger message","attr":{"message":{"ts_sec":1796266011,"ts_usec":861862,"thread":"1:0x71c97640ecc0","session_name":"txn-recover","category":"WT_VERB_RECOVERY_PROGRESS","category_id":30,"verbose_level"
+{"t":{"$date":"2026-12-03T02:46:52.128+00:00"},"s":"I",  "c":"WTRECOV",  "id":22430,   "ctx":"initandlisten","msg":"WiredTiger message","attr":{"message":{"ts_sec":1796266012,"ts_usec":128115,"thread":"1:0x71c97640ecc0","session_name":"txn-recover","category":"WT_VERB_RECOVERY_PROGRESS","category_id":30,"verbose_level"
+{"t":{"$date":"2026-12-03T02:46:52.128+00:00"},"s":"I",  "c":"WTRECOV",  "id":22430,   "ctx":"initandlisten","msg":"WiredTiger message","attr":{"message":{"ts_sec":1796266012,"ts_usec":128756,"thread":"1:0x71c97640ecc0","session_name":"txn-recover","category":"WT_VERB_RECOVERY_PROGRESS","category_id":30,"verbose_level"
+{"t":{"$date":"2026-12-03T02:46:52.212+00:00"},"s":"I",  "c":"WTRECOV",  "id":22430,   "ctx":"initandlisten","msg":"WiredTiger message","attr":{"message":{"ts_sec":1796266012,"ts_usec":212621,"thread":"1:0x71c97640ecc0","session_dhandle_name":"file:collection-14--5139466420723232664.wt","session_name":"txn-recover","ca
+{"t":{"$date":"2026-12-03T02:46:52.250+00:00"},"s":"I",  "c":"WTRECOV",  "id":22430,   "ctx":"initandlisten","msg":"WiredTiger message","attr":{"message":{"ts_sec":1796266012,"ts_usec":250841,"thread":"1:0x71c97640ecc0","session_dhandle_name":"file:collection-14--5139466420723232664.wt","session_name":"txn-recover","ca
+{"t":{"$date":"2026-12-03T02:46:52.251+00:00"},"s":"I",  "c":"WTRECOV",  "id":22430,   "ctx":"initandlisten","msg":"WiredTiger message","attr":{"message":{"ts_sec":1796266012,"ts_usec":250982,"thread":"1:0x71c97640ecc0","session_dhandle_name":"file:collection-14--5139466420723232664.wt","session_name":"txn-recover","ca
+{"t":{"$date":"2026-12-03T02:46:52.251+00:00"},"s":"I",  "c":"WTRECOV",  "id":22430,   "ctx":"initandlisten","msg":"WiredTiger message","attr":{"message":{"ts_sec":1796266012,"ts_usec":251048,"thread":"1:0x71c97640ecc0","session_dhandle_name":"file:collection-14--5139466420723232664.wt","session_name":"txn-recover","ca
+{"t":{"$date":"2026-12-03T02:46:52.252+00:00"},"s":"I",  "c":"WTRECOV",  "id":22430,   "ctx":"initandlisten","msg":"WiredTiger message","attr":{"message":{"ts_sec":1796266012,"ts_usec":252823,"thread":"1:0x71c97640ecc0","session_dhandle_name":"file:collection-14--5139466420723232664.wt","session_name":"txn-recover","ca
+{"t":{"$date":"2026-12-03T02:46:52.261+00:00"},"s":"I",  "c":"WTCHKPT",  "id":22430,   "ctx":"initandlisten","msg":"WiredTiger message","attr":{"message":{"ts_sec":1796266012,"ts_usec":261529,"thread":"1:0x71c97640ecc0","session_name":"WT_SESSION.checkpoint","category":"WT_VERB_CHECKPOINT_PROGRESS","category_id":6,"ver
+após recuperar: documentos=3012 | maior seq=3012
+>>> inserts reconhecidos e PERDIDOS: 53
+
+################ coleção 'seguro' com writeConcern {w:1, j:true} ################
+coleção recriada
+--- [ANTES da carga]
+journal: log bytes written = 23296  | log sync operations = 19  | entradas no oplog = 1660000
+total 308620
+-rw------- 1 mongodb mongodb   1451520 2026-12-03 02:46:52.194041572 +0000 WiredTigerLog.0000000008
+-rw------- 1 mongodb mongodb 104857600 2026-12-03 02:46:55.231041356 +0000 WiredTigerLog.0000000009
+-rw------- 1 mongodb mongodb 104857600 2026-12-03 02:46:52.288041565 +0000 WiredTigerPreplog.0000000001
+-rw------- 1 mongodb mongodb 104857600 2026-12-03 02:46:52.292041565 +0000 WiredTigerPreplog.0000000002
+--- última entrada do oplog:
+[
+  {
+    op: 'c',
+    ns: 'lab.$cmd',
+    ui: UUID('ceb970d5-1819-4e26-8a8a-4313dfbe2d87'),
+    o: {
+      drop: 'seguro'
+    },
+    o2: {
+      numRecords: 1358
+    },
+    ts: Timestamp({ t: 1796266015, i: 1 }),
+    t: Long('6'),
+    v: Long('2'),
+    wall: ISODate('2026-12-03T02:46:55.231Z')
+  }
+]
+--- [DURANTE a carga (3 s) - o journal está crescendo]
+journal: log bytes written = 693760  | log sync operations = 1323  | entradas no oplog = 1661309
+total 308620
+-rw------- 1 mongodb mongodb   1451520 2026-12-03 02:46:52.194041572 +0000 WiredTigerLog.0000000008
+-rw------- 1 mongodb mongodb 104857600 2026-12-03 02:47:00.914040953 +0000 WiredTigerLog.0000000009
+-rw------- 1 mongodb mongodb 104857600 2026-12-03 02:46:52.288041565 +0000 WiredTigerPreplog.0000000001
+-rw------- 1 mongodb mongodb 104857600 2026-12-03 02:46:52.292041565 +0000 WiredTigerPreplog.0000000002
+--- kill -9 no mongod (é o PID 1 do contêiner)
+último insert RECONHECIDO (ack) visto pelo cliente: seq=1381
+--- log de recuperação do mongod (replay do journal desde o último checkpoint):
+{"t":{"$date":"2026-12-03T02:47:01.467+00:00"},"s":"W",  "c":"STORAGE",  "id":22302,   "ctx":"initandlisten","msg":"Recovering data from the last clean checkpoint."}
+{"t":{"$date":"2026-12-03T02:47:01.467+00:00"},"s":"I",  "c":"STORAGE",  "id":22315,   "ctx":"initandlisten","msg":"Opening WiredTiger","attr":{"config":"create,cache_size=256M,session_max=33000,eviction=(threads_min=4,threads_max=4),config_base=false,statistics=(fast),log=(enabled=true,remove=true,path=journal,compres
+{"t":{"$date":"2026-12-03T02:47:01.756+00:00"},"s":"I",  "c":"WTRECOV",  "id":22430,   "ctx":"initandlisten","msg":"WiredTiger message","attr":{"message":{"ts_sec":1796266021,"ts_usec":756273,"thread":"1:0x72ceaf1e3cc0","session_name":"txn-recover","category":"WT_VERB_RECOVERY_PROGRESS","category_id":30,"verbose_level"
+{"t":{"$date":"2026-12-03T02:47:01.807+00:00"},"s":"I",  "c":"WTRECOV",  "id":22430,   "ctx":"initandlisten","msg":"WiredTiger message","attr":{"message":{"ts_sec":1796266021,"ts_usec":807174,"thread":"1:0x72ceaf1e3cc0","session_name":"txn-recover","category":"WT_VERB_RECOVERY_PROGRESS","category_id":30,"verbose_level"
+{"t":{"$date":"2026-12-03T02:47:02.021+00:00"},"s":"I",  "c":"WTRECOV",  "id":22430,   "ctx":"initandlisten","msg":"WiredTiger message","attr":{"message":{"ts_sec":1796266022,"ts_usec":21215,"thread":"1:0x72ceaf1e3cc0","session_name":"txn-recover","category":"WT_VERB_RECOVERY_PROGRESS","category_id":30,"verbose_level":
+{"t":{"$date":"2026-12-03T02:47:02.021+00:00"},"s":"I",  "c":"WTRECOV",  "id":22430,   "ctx":"initandlisten","msg":"WiredTiger message","attr":{"message":{"ts_sec":1796266022,"ts_usec":21943,"thread":"1:0x72ceaf1e3cc0","session_name":"txn-recover","category":"WT_VERB_RECOVERY_PROGRESS","category_id":30,"verbose_level":
+{"t":{"$date":"2026-12-03T02:47:02.117+00:00"},"s":"I",  "c":"WTRECOV",  "id":22430,   "ctx":"initandlisten","msg":"WiredTiger message","attr":{"message":{"ts_sec":1796266022,"ts_usec":117251,"thread":"1:0x72ceaf1e3cc0","session_dhandle_name":"file:collection-15--5139466420723232664.wt","session_name":"txn-recover","ca
+{"t":{"$date":"2026-12-03T02:47:02.152+00:00"},"s":"I",  "c":"WTRECOV",  "id":22430,   "ctx":"initandlisten","msg":"WiredTiger message","attr":{"message":{"ts_sec":1796266022,"ts_usec":152378,"thread":"1:0x72ceaf1e3cc0","session_dhandle_name":"file:collection-15--5139466420723232664.wt","session_name":"txn-recover","ca
+{"t":{"$date":"2026-12-03T02:47:02.152+00:00"},"s":"I",  "c":"WTRECOV",  "id":22430,   "ctx":"initandlisten","msg":"WiredTiger message","attr":{"message":{"ts_sec":1796266022,"ts_usec":152486,"thread":"1:0x72ceaf1e3cc0","session_dhandle_name":"file:collection-15--5139466420723232664.wt","session_name":"txn-recover","ca
+{"t":{"$date":"2026-12-03T02:47:02.152+00:00"},"s":"I",  "c":"WTRECOV",  "id":22430,   "ctx":"initandlisten","msg":"WiredTiger message","attr":{"message":{"ts_sec":1796266022,"ts_usec":152524,"thread":"1:0x72ceaf1e3cc0","session_dhandle_name":"file:collection-15--5139466420723232664.wt","session_name":"txn-recover","ca
+{"t":{"$date":"2026-12-03T02:47:02.154+00:00"},"s":"I",  "c":"WTRECOV",  "id":22430,   "ctx":"initandlisten","msg":"WiredTiger message","attr":{"message":{"ts_sec":1796266022,"ts_usec":154423,"thread":"1:0x72ceaf1e3cc0","session_dhandle_name":"file:collection-15--5139466420723232664.wt","session_name":"txn-recover","ca
+{"t":{"$date":"2026-12-03T02:47:02.160+00:00"},"s":"I",  "c":"WTCHKPT",  "id":22430,   "ctx":"initandlisten","msg":"WiredTiger message","attr":{"message":{"ts_sec":1796266022,"ts_usec":160277,"thread":"1:0x72ceaf1e3cc0","session_name":"WT_SESSION.checkpoint","category":"WT_VERB_CHECKPOINT_PROGRESS","category_id":6,"ver
+após recuperar: documentos=1381 | maior seq=1381
+>>> inserts reconhecidos e PERDIDOS: 0

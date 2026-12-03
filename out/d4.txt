@@ -1,0 +1,42 @@
+################ D4: limpeza (pode levar ~3 min por causa do TTL) ################
+{
+  fase: '1. cheio (500k docs)',
+  docs: 500000,
+  dataSize_MB: 54.5,
+  storageSize_MB: 15.8,
+  reutilizavel_MB: 0,
+  arquivo_MB: 15.8
+}
+{
+  fase: '2. após deleteMany de 80% (arquivo NÃO encolhe)',
+  docs: 100000,
+  dataSize_MB: 10.9,
+  storageSize_MB: 30.1,
+  reutilizavel_MB: 12.6,
+  arquivo_MB: 30.1
+}
+{
+  bytesFreed: 19501056,
+  ok: 1,
+  '$clusterTime': {
+    clusterTime: Timestamp({ t: 1796266723, i: 82200 }),
+    signature: {
+      hash: Binary.createFromBase64('AAAAAAAAAAAAAAAAAAAAAAAAAAA=', 0),
+      keyId: Long('0')
+    }
+  },
+  operationTime: Timestamp({ t: 1796266723, i: 82191 })
+}
+{
+  fase: '3. após compact',
+  docs: 100000,
+  dataSize_MB: 10.9,
+  storageSize_MB: 19.3,
+  reutilizavel_MB: 1.8,
+  arquivo_MB: 19.3
+}
+
+==== TTL: quem apaga é o TTL monitor (roda a cada 60 s) ====
+t=0s   docs: 1000 {"passes":9,"deletedDocuments":0}
+t=10s docs: 1000 {"passes":9,"deletedDocuments":0}
+t=20s docs: 0 {"passes":10,"deletedDocuments":1000}

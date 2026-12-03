@@ -1,0 +1,10 @@
+data: Thu Dec  3 02:46:41 UTC 2026
+docker: Docker version 29.9.2-2, build a82e528901260c8df6073311379eac65f92db204
+mongod: 7.0.48
+cache configurado (bytes): 268435456
+[
+  {
+    name: 'localhost:27017',
+    state: 'PRIMARY'
+  }
+]

@@ -1,0 +1,50 @@
+################ D1: estrutura física ################
+== Documento lógico ==
+{
+  _id: 1,
+  aviao: 'A320',
+  hora: 10,
+  temp: 27.9
+}
+== Codificação BSON ==
+tamanho (servidor, $bsonSize): 54 bytes | codificado à mão: 54 bytes
+hex: 36000000105f6964000100000002617669616f0005000000413332300010686f7261000a0000000174656d70006666666666e63b4000
+campo 'temp' no offset 40 | byte de tipo = 0x1 (0x01 = double)
+valor (8 bytes little-endian) = 6666666666e63b40 => 27.9
+== RecordId (chave da B-tree da coleção) ==
+[
+  {
+    _id: 1,
+    aviao: 'A320',
+    hora: 10,
+    temp: 27.9,
+    '$recordId': Long('1')
+  }
+]
+COLFILE=collection-18-1443838753115849161.wt
+IDXFILE=index-19-1443838753115849161.wt
+AVFILE=index-20-1443838753115849161.wt
+checkpoint feito (fsync)
+
+== Arquivos no disco ==
+-rw------- 1 mongodb mongodb 20480 Dec  3 03:01 /data/db/collection-18-1443838753115849161.wt
+-rw------- 1 mongodb mongodb 20480 Dec  3 03:01 /data/db/index-19-1443838753115849161.wt
+-rw------- 1 mongodb mongodb 20480 Dec  3 03:01 /data/db/index-20-1443838753115849161.wt
+
+== 'A320' dentro de collection-18-1443838753115849161.wt (offset em bytes) ==
+4178:A320
+
+== 'A320' dentro de index-20-1443838753115849161.wt (offset em bytes) ==
+4138:A320
+
+== 'A320' dentro de index-19-1443838753115849161.wt (offset em bytes) ==
+
+== Bytes crus da página da coleção ao redor do documento (collection-18-1443838753115849161.wt) ==
+0004138 8c 28 e8 6b 10 db 86 ff ff df c3 e2 a5 d1 80 b6  >.(.k............<
+0004154 36 00 00 00 10 5f 69 64 00 01 00 00 00 02 61 76  >6...._id......av<
+0004170 69 61 6f 00 05 00 00 00 41 33 32 30 00 10 68 6f  >iao.....A320..ho<
+0004186 72 61 00 0a 00 00 00 01 74 65 6d 70 00 66 66 66  >ra......temp.fff<
+0004202 66 66 e6 3b 40 00 00 00 00 00 00 00 00 00 00 00  >ff.;@...........<
+0004218 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00  >................<
+*
+0004250

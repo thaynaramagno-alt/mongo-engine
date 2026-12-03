@@ -1,0 +1,121 @@
+################ D3: concorrência e versões ################
+==== Cenário 1: leitura em snapshot (27.9 -> 28.4) ====
+A lê: 27.9
+B gravou 28.4 e fez commit (autocommit)
+A lê de novo (mesma transação): 27.9  <- continua vendo a versão antiga
+leitura fora da transação: 28.4
+A depois do commit: 28.4
+
+==== Cenário 2: dois escritores no mesmo documento ====
+A gravou 30 (ainda sem commit)
+B falhou na hora: WriteConflict ["TransientTransactionError"]
+valor final: 30
+
+==== Cenário 3: onde fica a versão antiga (history store) ====
+A abre snapshot e lê: 27.9
+contadores ANTES:
+{
+  'bytes belonging to the history store table in the cache': 2265342,
+  'checkpoint of history store file blocked non-history store page eviction': 0,
+  'eviction gave up due to needing to remove a record from the history store but checkpoint is running': 0,
+  'eviction walk target pages reduced due to history store cache pressure': 0,
+  'forced eviction - history store pages failed to evict while session has history store cursor open': 0,
+  'forced eviction - history store pages selected while session has history store cursor open': 0,
+  'forced eviction - history store pages successfully evicted while session has history store cursor open': 0,
+  'history store table insert calls': 4571,
+  'history store table insert calls that returned restart': 0,
+  'history store table max on-disk size': 0,
+  'history store table on-disk size': 39817216,
+  'history store table reads': 0,
+  'history store table reads missed': 16,
+  'history store table reads requiring squashed modifies': 0,
+  'history store table resolved updates without timestamps that lose their durable timestamp': 0,
+  'history store table truncation by rollback to stable to remove an unstable update': 0,
+  'history store table truncation by rollback to stable to remove an update': 0,
+  'history store table truncation to remove all the keys of a btree': 0,
+  'history store table truncation to remove an update': 0,
+  'history store table truncation to remove range of updates due to an update without a timestamp on data page': 0,
+  'history store table truncation to remove range of updates due to key being removed from the data page during reconciliation': 0,
+  'history store table truncations that would have happened in non-dryrun mode': 0,
+  'history store table truncations to remove an unstable update that would have happened in non-dryrun mode': 0,
+  'history store table truncations to remove an update that would have happened in non-dryrun mode': 0,
+  'history store table updates without timestamps fixed up by reinserting with the fixed timestamp': 0,
+  'history store table writes requiring squashed modifies': 0,
+  'page written requiring history store records': 3,
+  'pages queued for urgent eviction from history store due to high dirty content': 0,
+  'pages requested from the history store': 9200,
+  'the number of times full update inserted to history store': 4571,
+  'the number of times reverse modify inserted to history store': 0,
+  'total milliseconds spent inside reentrant history store evictions in a reconciliation': 0
+}
+B fez 20000 updates; A (snapshot aberto) ainda lê: 27.9
+contadores com A ABERTA (versões antigas precisam ser preservadas):
+{
+  'bytes belonging to the history store table in the cache': 5417295,
+  'checkpoint of history store file blocked non-history store page eviction': 0,
+  'eviction gave up due to needing to remove a record from the history store but checkpoint is running': 0,
+  'eviction walk target pages reduced due to history store cache pressure': 0,
+  'forced eviction - history store pages failed to evict while session has history store cursor open': 0,
+  'forced eviction - history store pages selected while session has history store cursor open': 0,
+  'forced eviction - history store pages successfully evicted while session has history store cursor open': 0,
+  'history store table insert calls': 64916,
+  'history store table insert calls that returned restart': 0,
+  'history store table max on-disk size': 0,
+  'history store table on-disk size': 41771008,
+  'history store table reads': 1,
+  'history store table reads missed': 16,
+  'history store table reads requiring squashed modifies': 0,
+  'history store table resolved updates without timestamps that lose their durable timestamp': 0,
+  'history store table truncation by rollback to stable to remove an unstable update': 0,
+  'history store table truncation by rollback to stable to remove an update': 0,
+  'history store table truncation to remove all the keys of a btree': 0,
+  'history store table truncation to remove an update': 0,
+  'history store table truncation to remove range of updates due to an update without a timestamp on data page': 0,
+  'history store table truncation to remove range of updates due to key being removed from the data page during reconciliation': 0,
+  'history store table truncations that would have happened in non-dryrun mode': 0,
+  'history store table truncations to remove an unstable update that would have happened in non-dryrun mode': 0,
+  'history store table truncations to remove an update that would have happened in non-dryrun mode': 0,
+  'history store table updates without timestamps fixed up by reinserting with the fixed timestamp': 0,
+  'history store table writes requiring squashed modifies': 6,
+  'page written requiring history store records': 20,
+  'pages queued for urgent eviction from history store due to high dirty content': 0,
+  'pages requested from the history store': 167856,
+  'the number of times full update inserted to history store': 46732,
+  'the number of times reverse modify inserted to history store': 18184,
+  'total milliseconds spent inside reentrant history store evictions in a reconciliation': 0
+}
+contadores com A FECHADA:
+{
+  'bytes belonging to the history store table in the cache': 5555561,
+  'checkpoint of history store file blocked non-history store page eviction': 0,
+  'eviction gave up due to needing to remove a record from the history store but checkpoint is running': 0,
+  'eviction walk target pages reduced due to history store cache pressure': 0,
+  'forced eviction - history store pages failed to evict while session has history store cursor open': 0,
+  'forced eviction - history store pages selected while session has history store cursor open': 0,
+  'forced eviction - history store pages successfully evicted while session has history store cursor open': 0,
+  'history store table insert calls': 64918,
+  'history store table insert calls that returned restart': 0,
+  'history store table max on-disk size': 0,
+  'history store table on-disk size': 42233856,
+  'history store table reads': 1,
+  'history store table reads missed': 16,
+  'history store table reads requiring squashed modifies': 0,
+  'history store table resolved updates without timestamps that lose their durable timestamp': 0,
+  'history store table truncation by rollback to stable to remove an unstable update': 0,
+  'history store table truncation by rollback to stable to remove an update': 0,
+  'history store table truncation to remove all the keys of a btree': 0,
+  'history store table truncation to remove an update': 0,
+  'history store table truncation to remove range of updates due to an update without a timestamp on data page': 0,
+  'history store table truncation to remove range of updates due to key being removed from the data page during reconciliation': 0,
+  'history store table truncations that would have happened in non-dryrun mode': 0,
+  'history store table truncations to remove an unstable update that would have happened in non-dryrun mode': 0,
+  'history store table truncations to remove an update that would have happened in non-dryrun mode': 0,
+  'history store table updates without timestamps fixed up by reinserting with the fixed timestamp': 0,
+  'history store table writes requiring squashed modifies': 6,
+  'page written requiring history store records': 22,
+  'pages queued for urgent eviction from history store due to high dirty content': 0,
+  'pages requested from the history store': 167867,
+  'the number of times full update inserted to history store': 46734,
+  'the number of times reverse modify inserted to history store': 18184,
+  'total milliseconds spent inside reentrant history store evictions in a reconciliation': 0
+}

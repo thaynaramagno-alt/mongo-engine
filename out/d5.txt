@@ -1,0 +1,46 @@
+################ D5: posição RUM ################
+docs carregados: 100000
+grep: /proc/1/io: Permission denied
+== ANTES dos updates: write_bytes= journal=59905664 oplog=723325858
+passada 1 - modificados: 100000
+passada 2 - modificados: 100000
+passada 3 - modificados: 100000
+passada 4 - modificados: 100000
+passada 5 - modificados: 100000
+passada 6 - modificados: 100000
+passada 7 - modificados: 100000
+passada 8 - modificados: 100000
+passada 9 - modificados: 100000
+passada 10 - modificados: 100000
+grep: /proc/1/io: Permission denied
+== DEPOIS dos updates: write_bytes= journal=315947776 oplog=894325858
+SIZE=5400000
+STORAGE=5308416
+INDEX=50307072
+AVGOBJ=54
+
+== AMPLIFICAÇÃO DE ESCRITA (100000 docs x 10 passadas de $inc em 'temp', com índice em temp) ==
+bytes realmente gravados (/proc/1/io write_bytes): 0
+  base 8 bytes (só o double):     8000000  -> amplificação = 0.0x
+  base doc BSON (54 B/doc):       54000000  -> amplificação = 0.0x
+  componentes: journal=256042112 B (inf%) | oplog (dados)=171000000 B | resto = checkpoints de páginas+índice
+
+== AMPLIFICAÇÃO DE ESPAÇO ==
+size lógico=5400000 | storageSize=5308416 | totalIndexSize=50307072
+(storageSize + totalIndexSize) / size = 10.30x
+
+== AMPLIFICAÇÃO DE LEITURA (find temp > 30.75) ==
+modo: COLLSCAN (cache frio: mongod reiniciado antes)
+  nReturned          = 2000
+  totalKeysExamined  = 0
+  totalDocsExamined  = 100000
+  docsExamined/nReturned = 50.00
+  executionTimeMillis= 93
+  páginas lidas p/ o cache (pages read into cache) = 231
+modo: IXSCAN (índice temp) (cache frio: mongod reiniciado antes)
+  nReturned          = 2000
+  totalKeysExamined  = 2000
+  totalDocsExamined  = 2000
+  docsExamined/nReturned = 1.00
+  executionTimeMillis= 25
+  páginas lidas p/ o cache (pages read into cache) = 252

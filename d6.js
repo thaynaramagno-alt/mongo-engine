@@ -8,10 +8,11 @@ print("teste 500x (insertOne + busca logo em seguida): buscas que NÃO acharam =
 const ex = a.find({$text:{$search:"temperatura"}}).explain("executionStats");
 print("== plano de execução =="); printjson(ex.executionStats.executionStages);
 print("totalKeysExamined =", ex.executionStats.totalKeysExamined, "| totalDocsExamined =", ex.executionStats.totalDocsExamined);
-const s = L.runCommand({collStats:"artigos", indexDetails:true});
+const s = L.artigos.aggregate([{$collStats:{storageStats:{}}}]).toArray()[0].storageStats;
+const ix = s.indexDetails ?? L.artigos.stats({indexDetails:true}).indexDetails;
 print("== tamanhos dos índices =="); printjson(s.indexSizes);
 const f = u => u.replace("statistics:table:","") + ".wt";
 print("TXTFILE=" + f(s.wiredTiger.uri));
-print("IDXFILE=" + f(s.indexDetails.texto_text.uri));
+print("IDXFILE=" + f(ix.texto_text.uri));
 db.adminCommand({fsync:1});
 print("checkpoint feito (fsync)");
